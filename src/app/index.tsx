@@ -1,98 +1,144 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Link } from "expo-router";
+import {
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
+import { tachesInitiales } from "../../data/taches";
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+export default function Accueil() {
+  const taches = tachesInitiales;
+  const total = taches.length;
+  const terminees = taches.filter((t) => t.termine).length;
+  const restantes = total - terminees;
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
+  const aujourdhui = new Date().toISOString().split("T")[0];
+  const enRetard = taches.filter(
+    (t) => !t.termine && t.dateLimite < aujourdhui,
+  ).length;
+  const taux = total === 0 ? 0 : (100 * terminees) / total;
+
+  const prochaines = [...taches]
+    .filter((t) => !t.termine)
+    .sort((a, b) => a.dateLimite.localeCompare(b.dateLimite))
+    .slice(0, 3);
+
   return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
+    <ScrollView style={styles.container}>
+      <Text style={styles.titre}>CampusPlanner 🎓</Text>
+      <Text style={styles.sousTitre}>Organise tes devoirs et examens</Text>
 
-export default function HomeScreen() {
-  return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
+      <View style={styles.row}>
+        <View style={styles.carte}>
+          <Text style={styles.nombre}>{total}</Text>
+          <Text>Total</Text>
+        </View>
+        <View style={styles.carte}>
+          <Text style={styles.nombre}>{terminees}</Text>
+          <Text>Terminées</Text>
+        </View>
+      </View>
+      <View style={styles.row}>
+        <View style={styles.carte}>
+          <Text style={styles.nombre}>{restantes}</Text>
+          <Text>Restantes</Text>
+        </View>
+        <View style={[styles.carte, { backgroundColor: "#ffe0e0" }]}>
+          <Text style={[styles.nombre, { color: "red" }]}>{enRetard}</Text>
+          <Text>En retard</Text>
+        </View>
+      </View>
 
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
+      <View style={styles.tauxBox}>
+        <Text style={styles.tauxText}>Taux d'avancement: {taux}%</Text>
+        <View style={styles.barreFond}>
+          <View style={[styles.barre, { width: `${taux}%` }]} />
+        </View>
+      </View>
 
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
+      <Text style={styles.section}>Prochaines échéances</Text>
+      {prochaines.map((t) => (
+        <View key={t.id} style={styles.tache}>
+          <Text style={styles.tacheTitre}>{t.titre}</Text>
+          <Text>
+            {t.module} - {t.dateLimite} - {t.priorite}
+          </Text>
+          {t.dateLimite < aujourdhui && (
+            <Text style={{ color: "red", fontWeight: "bold" }}>EN RETARD</Text>
+          )}
+        </View>
+      ))}
 
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+      <Link href="/taches" asChild>
+        <TouchableOpacity style={styles.bouton}>
+          <Text style={styles.boutonText}>Voir toutes les tâches →</Text>
+        </TouchableOpacity>
+      </Link>
+
+      <Link href="/echeances" asChild>
+        <TouchableOpacity style={styles.boutonOrange}>
+          <Text style={styles.boutonText}>📅 Voir Échéances →</Text>
+        </TouchableOpacity>
+      </Link>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  container: { flex: 1, padding: 16, backgroundColor: "#f5f5f5" },
+  titre: { fontSize: 28, fontWeight: "bold", marginTop: 20 },
+  sousTitre: { fontSize: 14, color: "#666", marginBottom: 16 },
+  row: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginBottom: 10,
+  },
+  carte: {
+    backgroundColor: "white",
     flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
+    margin: 4,
+    padding: 16,
+    borderRadius: 12,
+    alignItems: "center",
   },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
+  nombre: { fontSize: 24, fontWeight: "bold" },
+  tauxBox: {
+    backgroundColor: "white",
+    padding: 16,
+    borderRadius: 12,
+    marginVertical: 10,
   },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
+  tauxText: { fontWeight: "bold", marginBottom: 8 },
+  barreFond: {
+    height: 12,
+    backgroundColor: "#e0e0e0",
+    borderRadius: 6,
+    overflow: "hidden",
   },
-  title: {
-    textAlign: 'center',
+  barre: { height: 12, backgroundColor: "#4CAF50" },
+  section: { fontSize: 18, fontWeight: "bold", marginTop: 16, marginBottom: 8 },
+  tache: {
+    backgroundColor: "white",
+    padding: 12,
+    borderRadius: 10,
+    marginBottom: 8,
   },
-  code: {
-    textTransform: 'uppercase',
+  tacheTitre: { fontWeight: "bold", fontSize: 16 },
+  bouton: {
+    backgroundColor: "#4CAF50",
+    padding: 14,
+    borderRadius: 10,
+    alignItems: "center",
+    marginTop: 10,
   },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
+  boutonOrange: {
+    backgroundColor: "#FF9800",
+    padding: 14,
+    borderRadius: 10,
+    alignItems: "center",
+    marginTop: 10,
   },
+  boutonText: { color: "white", fontWeight: "bold" },
 });

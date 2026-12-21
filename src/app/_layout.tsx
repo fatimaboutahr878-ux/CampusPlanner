@@ -1,18 +1,14 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import { Stack } from "expo-router";
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
-
-SplashScreen.preventAutoHideAsync();
-
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+export default function Layout() {
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
+    <Stack>
+      <Stack.Screen name="index" options={{ title: "Accueil" }} />
+      <Stack.Screen name="taches" options={{ title: "Tâches" }} />
+      <Stack.Screen name="formulaire" options={{ title: "Formulaire" }} />
+      <Stack.Screen name="detail" options={{ title: "Détail" }} />
+      <Stack.Screen name="echeances" options={{ title: "Échéances" }} />
+      <Stack.Screen name="explore" options={{ title: "Explore" }} />
+    </Stack>
   );
 }
