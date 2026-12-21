@@ -1,5 +1,7 @@
 # Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
-
+git add .
+git commit -m "Initialisation du projet Expo et configuration Git"
+git push -u origin main
 # dependencies
 node_modules/
 
