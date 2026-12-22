@@ -21,7 +21,6 @@ let taches = [
     priorite: "moyenne",
     termine: true,
   },
-  // ... kamel les 8 hna
 ];
 
 app.get("/taches", (req, res) => res.json(taches));
